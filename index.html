@@ -69,13 +69,13 @@ function detectMotion(landmarks,now){
  if(!baseline)baseline={shoulderY:shoulders.y,hipY:hips.y,centerX:center.x};
  if(now-baseline.time>1800){baseline.shoulderY=baseline.shoulderY*.96+shoulders.y*.04;baseline.hipY=baseline.hipY*.96+hips.y*.04;baseline.centerX=baseline.centerX*.96+center.x*.04}
  baseline.time=now;
- playerX=center.x;
+ playerX=1-center.x;
  const isDuck=shoulders.y>baseline.shoulderY+.075||hips.y>baseline.hipY+.055;
  if(isDuck)duckUntil=now+450;
  if(previousPose&&now-hitCooldown>0){
   const oldL=previousPose[15],oldR=previousPose[16];
   const speedL=Math.hypot(lw.x-oldL.x,lw.y-oldL.y),speedR=Math.hypot(rw.x-oldR.x,rw.y-oldR.y);
-  if(Math.max(speedL,speedR)>.075){hitTarget(lw,speedL>speedR?rw:lw);hitCooldown=now+260}
+  if(Math.max(speedL,speedR)>.075){const fasterHand=speedL>speedR?lw:rw;hitTarget({x:1-fasterHand.x,y:fasterHand.y});hitCooldown=now+260}
  }
  previousPose=landmarks.map(p=>({x:p.x,y:p.y}));
 }
