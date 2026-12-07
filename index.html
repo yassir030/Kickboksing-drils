@@ -51,7 +51,7 @@ button{border:0;font:inherit;cursor:pointer}.primary{background:var(--lime);colo
 <script type="module">
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $=s=>document.querySelector(s),video=$("#camera"),canvas=$("#game"),ctx=canvas.getContext("2d");
-let landmarker=null,stream=null,pose=null,previousPose=null,lastDetect=0,gameOn=false,gameOver=false,score=0,lives=3,level=1,objects=[],lastSpawn=0,lastFrame=0,baseline=null,playerX=.5,duckUntil=0,hitCooldown=0,anim=0;
+let landmarker=null,stream=null,pose=null,previousPose=null,lastDetect=0,gameOn=false,gameOver=false,score=0,lives=3,level=1,objects=[],lastSpawn=0,lastBar=0,lastFrame=0,baseline=null,playerX=.5,duckUntil=0,hitCooldown=0,anim=0;
 const W={w:0,h:0,dpr:1};
 function resize(){W.w=innerWidth;W.h=innerHeight;W.dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W.w*W.dpr);canvas.height=Math.round(W.h*W.dpr);canvas.style.width=W.w+"px";canvas.style.height=W.h+"px";ctx.setTransform(W.dpr,0,0,W.dpr,0,0)}
 addEventListener("resize",resize);resize();
@@ -92,20 +92,26 @@ async function setupCamera(){
  landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1});
 }
 function spawn(){
- const pad={type:"pad",x:.18+Math.random()*.64,y:.24+Math.random()*.45,z:0,hit:false,spin:Math.random()*6};
+ const pad={type:"pad",x:.22+Math.random()*.56,y:.28+Math.random()*.38,z:.02,hit:false,spin:Math.random()*6};
  objects.push(pad);
- if(level>=2&&Math.random()<.28)objects.push({type:"pad",x:.2+Math.random()*.6,y:.2+Math.random()*.5,z:0,hit:false,spin:0});
+ if(level>=2&&Math.random()<.28)objects.push({type:"pad",x:.2+Math.random()*.6,y:.2+Math.random()*.5,z:.02,hit:false,spin:0});
 }
 function spawnBar(){objects.push({type:"bar",x:Math.random()<.5?.5:.5,y:.48,z:0,side:Math.random()<.5?"left":"right",passed:false})}
-function drawPad(o){const scale=.18+o.z*1.6,r=24+o.z*90,x=o.x*W.w,y=o.y*W.h;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowBlur=28;ctx.shadowColor="#d8ff52";ctx.fillStyle="#d8ff52";ctx.beginPath();ctx.roundRect(-42,-32,84,64,22);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#17200b";ctx.font="1000 29px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("✊",0,0);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle="rgba(216,255,82,"+(.2+o.z*.8)+")";ctx.lineWidth=2+o.z*3;ctx.stroke()}
+function drawPad(o){
+ const scale=.62+o.z*1.05,r=34+o.z*82,x=o.x*W.w,y=o.y*W.h;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowBlur=35;ctx.shadowColor="#d8ff52";ctx.fillStyle="#d8ff52";
+ ctx.beginPath();ctx.roundRect(-62,-48,124,96,24);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#26330d";ctx.lineWidth=5;
+ ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#17200b";ctx.font="1000 21px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("HIT",0,1);ctx.restore();
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle="rgba(216,255,82,"+(.55+o.z*.4)+")";ctx.lineWidth=3+o.z*3;ctx.stroke();
+}
 function drawBar(o){const z=o.z,x=o.side==="left"?W.w*(.08+z*.10):W.w*(.92-z*.10),y=W.h*(.45+z*.23),width=W.w*(.24+z*.25),height=10+z*28;ctx.save();ctx.shadowBlur=28;ctx.shadowColor="#ff354f";ctx.fillStyle="#ff354f";ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,9);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.font="900 "+(10+z*5)+"px system-ui";ctx.textAlign="center";ctx.fillText("DUCK / DODGE",x,y-height-9);ctx.restore()}
 function loseLife(){lives--;hud();flash();if(lives<=0)endGame()}
 function endGame(){gameOn=false;gameOver=true;showMessage("GAME OVER","GAME<br><span style='color:var(--lime)'>OVER</span>","OPNIEUW SPELEN");$("#message p").textContent="Je score: "+score+". Probeer opnieuw en ontwijk de rode balken."; }
 function update(now,dt){
  if(!gameOn)return;
  const speed=.00015+level*.000025;
- if(now-lastSpawn>Math.max(650,1500-level*75)){spawn();lastSpawn=now}
- if(level>=2&&Math.random()<.0015*level)spawnBar();
+ if(now-lastSpawn>Math.max(850,1250-level*55)){spawn();lastSpawn=now}
+ if(now-lastBar>5200){spawnBar();lastBar=now}
  for(let i=objects.length-1;i>=0;i--){
   const o=objects[i];o.z+=dt*speed*(o.type==="bar"?1.05:1);
   if(o.type==="pad"&&o.z>=1&&!o.hit){objects.splice(i,1);loseLife();continue}
@@ -132,7 +138,7 @@ function loop(now){if(gameOn){if(video.readyState>=2&&landmarker&&now-lastDetect
 requestAnimationFrame(loop);
 async function start(){
  $("#loading").classList.add("show");$("#start").disabled=true;
- try{await setupCamera();$("#loading").classList.remove("show");hideMessage();score=0;lives=3;level=1;objects=[];baseline=null;previousPose=null;gameOver=false;gameOn=true;lastSpawn=performance.now();lastFrame=0;hud();$("#hint").innerHTML="<b>LET OP:</b> stoot naar de pads · buk of stap opzij voor rood";}
+ try{await setupCamera();$("#loading").classList.remove("show");hideMessage();score=0;lives=3;level=1;objects=[];baseline=null;previousPose=null;gameOver=false;gameOn=true;lastSpawn=performance.now();lastBar=lastSpawn;lastFrame=0;spawn();hud();$("#hint").innerHTML="<b>LET OP:</b> stoot naar de pads · buk of stap opzij voor rood";}
  catch(e){$("#loading").classList.remove("show");showMessage("CAMERA NIET BESCHIKBAAR","CAMERA<br><span style='color:var(--red)'>NODIG</span>","OPNIEUW PROBEREN");$("#message p").textContent=e.message; }
  finally{$("#start").disabled=false}
 }
