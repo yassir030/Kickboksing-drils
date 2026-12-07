@@ -1,50 +1,39 @@
-# KICK PAD — Shadow Trainer
+# KICK PAD — Camera Motion Arcade Trainer
 
-Een simpele, responsive kickboks-trainer voor telefoon en laptop. De app is gemaakt als één zelfstandige HTML-pagina en gebruikt geen framework, npm-pakketten, account, database of externe API.
+KICK PAD is a full-screen, browser-based kickboxing arcade workout for phones and laptops.
 
-## Wat zit erin?
+## Game features
 
-- **Boxing basics:** jab, cross, hook, uppercut en combinaties als visuele cues.
-- **Kickboxing mix:** dezelfde stoot-cues plus eenvoudige kick-cues.
-- **Instelbare training:** 30, 45, 60 of 90 seconden per ronde; 1–4 rondes; 10, 20 of 30 seconden rust.
-- **Virtuele pads:** de oefening en positie wisselen automatisch.
-- **Camera-overlay:** optioneel live camerabeeld met de pads erbovenop.
-- **Geluid en volledig scherm:** korte geluidssignalen en een fullscreen-weergave.
-- **Responsive:** ontworpen voor mobiele schermen en laptops.
+- Full-screen camera view with an immersive perspective arena.
+- Floating pads fly toward the player; fast hand movements are used as punch cues.
+- Red horizontal obstacles approach; duck or move sideways to avoid them.
+- Score, levels, combos-by-score progression, and three lives.
+- Difficulty increases as the score rises.
+- Camera processing runs locally in the browser. The app does not record or upload camera footage.
 
-## Starten
+## Start
 
-Open index.html in een moderne browser. De trainer werkt ook zonder camera.
+Open the published GitHub Pages site in Safari or Chrome and allow camera access. The site must be served over HTTPS (GitHub Pages is HTTPS).
 
-### Camera gebruiken
+On iPhone, use Safari and choose **Share → Add to Home Screen** for an app-like full-screen experience. Use the Fullscreen control where the browser supports it.
 
-Cameratoegang werkt alleen in een veilige browsercontext, bijvoorbeeld via HTTPS (GitHub Pages) of localhost. Open de pagina op je iPhone in Safari, druk op **Camera aan** en geef toestemming. Plaats je telefoon stevig en buiten je bewegingsruimte.
+## Camera and motion tracking
 
-De camera wordt alleen als live voorbeeld in de browser getoond. De app neemt niets op en uploadt geen beelden.
+The app uses MediaPipe Pose Landmarker loaded from Google's CDN. An internet connection is required to load the vision library and pose model the first time. Camera frames are processed in the browser; no video is sent to a server by this app.
 
-## Publiceren met GitHub Pages
+For best tracking:
+- Put the phone on a stable stand, outside your movement area.
+- Keep your upper body and both arms visible.
+- Use enough light and leave clear space around you.
+- Make controlled shadowboxing movements in the air; do not hit the phone, people, or objects.
 
-In deze repository staat een GitHub Actions-workflow in .github/workflows/deploy.yml.
+## Current limitations
 
-1. Open **Settings → Pages** in de repository.
-2. Stel bij **Build and deployment** de **Source** in op **GitHub Actions**.
-3. Open **Actions** en controleer de workflow **Deploy KICK PAD to GitHub Pages**.
-4. Na een geslaagde deployment staat de website op:
+This is an early prototype. Punch detection uses hand movement in the camera image, not impact sensing; accuracy depends on lighting, camera angle, and visibility. Duck and sidestep detection uses approximate body-position changes. It is not a certified training or safety system. Stop if you feel pain, dizziness, or discomfort.
 
-   https://yassir030.github.io/Kickboksing-drils/
+## Technology
 
-De workflow publiceert de bestanden uit de repository automatisch bij iedere push naar main.
-
-## Eerlijke beperking van deze eerste versie
-
-De virtuele pads geven visuele aanwijzingen en wisselen van plek. De app herkent nog **niet automatisch** of een echte stoot of trap is uitgevoerd. Er is dus geen automatische hit-score of bewegingsanalyse. De camera is op dit moment alleen een live achtergrond voor de overlay.
-
-## Veilig gebruik
-
-Dit is bedoeld voor rustig shadowboxing-/fitness-oefenen in de lucht, niet voor contact met personen of voorwerpen. Doe eerst een warming-up, houd voldoende ruimte vrij, zet je telefoon of laptop stabiel buiten bereik en stop wanneer je pijn, duizeligheid of ongemak voelt. Gebruik voor contacttraining begeleiding van een gekwalificeerde trainer.
-
-## Techniek
-
-- index.html — HTML, CSS en JavaScript in één bestand.
-- .github/workflows/deploy.yml — automatische GitHub Pages-deployment.
-- Geen externe fonts, scripts, afbeeldingen of runtime-dependencies.
+- One self-contained `index.html` file (HTML, CSS, JavaScript).
+- MediaPipe Tasks Vision via CDN for camera pose estimation.
+- No account, database, app backend, or video upload.
+- GitHub Actions / GitHub Pages deployment.
