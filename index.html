@@ -1,721 +1,146 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d16">
-  <meta name="description" content="KICK PAD — een simpele kickbokstrainer voor je telefoon en laptop.">
-  <title>KICK PAD — Train anywhere</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #090d16;
-      --panel: #111a29;
-      --panel-2: #172338;
-      --line: rgba(195, 216, 255, .12);
-      --muted: #91a1b9;
-      --text: #f4f7fc;
-      --lime: #d7ff54;
-      --cyan: #45e0d0;
-      --orange: #ff9a54;
-      --danger: #ff6d79;
-      --radius: 22px;
-      --shadow: 0 22px 65px rgba(0,0,0,.32);
-    }
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(800px 460px at 85% -10%, rgba(69,224,208,.11), transparent 60%),
-        radial-gradient(650px 500px at -15% 45%, rgba(215,255,84,.07), transparent 60%),
-        var(--bg);
-    }
-    button, select { font: inherit; }
-    button { cursor: pointer; }
-    button:focus-visible, select:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
-    .shell { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 20px 0 42px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:44px; }
-    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text); }
-    .brand-mark {
-      width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-      color:#11170b;background:var(--lime);font-weight:1000;font-size:17px;
-      box-shadow:0 0 30px rgba(215,255,84,.18); transform:rotate(-5deg);
-    }
-    .brand-name { font-size:15px; font-weight:950; letter-spacing:.12em; }
-    .brand-sub { display:block; font-size:10px; color:var(--muted); letter-spacing:.2em; margin-top:3px; }
-    .top-actions { display:flex;align-items:center;gap:10px; }
-    .status-pill { border:1px solid var(--line); color:#b9c5d6; border-radius:999px; padding:9px 13px; font-size:11px; letter-spacing:.1em; }
-    .status-dot { display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:7px;box-shadow:0 0 12px var(--cyan); }
-    .icon-button {
-      width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);
-      color:var(--text);display:grid;place-items:center;
-    }
-    .eyebrow { color:var(--lime);font-size:11px;font-weight:850;letter-spacing:.22em;text-transform:uppercase; }
-    .hero { display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:26px; }
-    h1 { margin:10px 0 0;font-size:clamp(38px, 6vw, 66px);line-height:.98;letter-spacing:-.06em;max-width:720px; }
-    h1 span { color:var(--lime); }
-    .hero-copy { max-width:295px;color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 4px; }
-    .main-grid { display:grid;grid-template-columns:minmax(0,1.42fr) minmax(290px,.78fr);gap:18px;align-items:stretch; }
-    .panel { border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(23,35,56,.94),rgba(14,22,36,.94));box-shadow:var(--shadow); }
-    .stage-panel { padding:12px;min-width:0; }
-    .stage-top { display:flex;justify-content:space-between;align-items:center;padding:8px 8px 14px;gap:10px; }
-    .stage-label { font-size:11px;color:#c4cede;font-weight:800;letter-spacing:.14em;text-transform:uppercase; }
-    .stage-tools { display:flex;gap:8px; }
-    .small-button {
-      padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.045);
-      color:#d5deeb;font-size:11px;font-weight:750;
-    }
-    .small-button.active { color:var(--lime);border-color:rgba(215,255,84,.42);background:rgba(215,255,84,.08); }
-    .stage {
-      min-height:420px;position:relative;overflow:hidden;border-radius:17px;
-      background:
-        radial-gradient(ellipse at 50% 45%, rgba(69,224,208,.17), transparent 37%),
-        linear-gradient(145deg,#17263a,#0b111c 75%);
-      isolation:isolate;
-    }
-    .stage::before {
-      content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.34;
-      background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-      background-size:34px 34px;
-      mask-image:linear-gradient(to bottom,black,transparent 90%);
-    }
-    .stage::after {
-      content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-      background:linear-gradient(180deg,rgba(7,11,18,.06),rgba(7,11,18,.65));
-    }
-    #cameraFeed { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transform:scaleX(-1);transition:opacity .25s; }
-    .stage.camera-on #cameraFeed { opacity:.62; }
-    .stage.camera-on::after { background:linear-gradient(180deg,rgba(7,11,18,.02),rgba(7,11,18,.5)); }
-    .stage-info { position:absolute;top:20px;left:20px;z-index:3;display:flex;flex-direction:column;gap:7px;pointer-events:none; }
-    .stage-timer {
-      position:absolute;top:17px;right:18px;z-index:3;min-width:76px;text-align:center;
-      padding:9px 12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;
-      background:rgba(9,13,22,.58);color:var(--lime);font-size:23px;font-weight:950;
-      letter-spacing:-.05em;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);
-    }
-    .live-tag { display:inline-flex;align-items:center;gap:7px;background:rgba(9,13,22,.58);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:7px 10px;width:max-content;font-size:9px;font-weight:850;letter-spacing:.16em; }
-    .live-dot { width:6px;height:6px;border-radius:50%;background:var(--orange); }
-    .stage-hint { color:rgba(238,244,255,.6);font-size:10px;letter-spacing:.05em; }
-    .target {
-      position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
-      width:clamp(126px, 19vw, 174px);aspect-ratio:1;border-radius:50%;z-index:4;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-      border:2px solid rgba(215,255,84,.95);
-      background:radial-gradient(circle at 50% 35%,rgba(215,255,84,.35),rgba(215,255,84,.08) 57%,rgba(9,13,22,.85) 72%);
-      box-shadow:0 0 0 10px rgba(215,255,84,.08),0 0 55px rgba(215,255,84,.22),inset 0 0 25px rgba(215,255,84,.14);
-      transition:left .38s cubic-bezier(.2,.8,.2,1),top .38s cubic-bezier(.2,.8,.2,1),transform .3s;
-      text-align:center;
-    }
-    .target.bump { animation:bump .28s ease-out; }
-    @keyframes bump { 0%{scale:1} 45%{scale:1.08} 100%{scale:1} }
-    .target-symbol { width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--lime);color:#18200b;font-size:22px;font-weight:1000;box-shadow:0 5px 20px rgba(215,255,84,.2); }
-    .target-name { font-size:clamp(13px,2vw,17px);font-weight:1000;letter-spacing:.07em;color:#fff; }
-    .target-location { font-size:9px;color:var(--lime);font-weight:850;letter-spacing:.18em; }
-    .center-message { position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;pointer-events:none; }
-    .center-message.hidden { display:none; }
-    .count-number { font-size:clamp(65px,12vw,110px);line-height:1;font-weight:1000;letter-spacing:-.08em;color:var(--lime);text-shadow:0 0 40px rgba(215,255,84,.25); }
-    .center-title { font-size:clamp(22px,4vw,36px);font-weight:1000;letter-spacing:-.04em;margin-top:8px; }
-    .center-desc { color:#b5c2d4;font-size:12px;margin-top:8px;max-width:300px;line-height:1.5; }
-    .stage-bottom { position:absolute;bottom:18px;left:20px;right:20px;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none; }
-    .cue-label { color:rgba(236,243,255,.58);font-size:9px;letter-spacing:.16em;font-weight:850;text-transform:uppercase; }
-    .cue-big { font-size:clamp(17px,2.4vw,23px);font-weight:950;letter-spacing:.02em;margin-top:4px; }
-    .cue-count { text-align:right;color:#c7d2e1;font-size:11px; }
-    .cue-count strong { display:block;color:var(--lime);font-size:24px;line-height:1.2; }
-    .stage-controls { display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:9px;margin-top:12px; }
-    .control-button {
-      min-height:48px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.045);
-      color:var(--text);font-weight:850;font-size:12px;letter-spacing:.02em;
-    }
-    .control-button.primary { background:var(--lime);color:#151c0a;border-color:var(--lime); }
-    .control-button:disabled { opacity:.42;cursor:not-allowed; }
-    .control-button.stop { color:#ffb1b8; }
-    .side-panel { padding:23px;display:flex;flex-direction:column;gap:23px; }
-    .side-heading { display:flex;justify-content:space-between;align-items:center;gap:12px; }
-    h2 { margin:0;font-size:18px;letter-spacing:-.03em; }
-    .tag { border:1px solid rgba(69,224,208,.25);background:rgba(69,224,208,.08);color:var(--cyan);padding:6px 9px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.12em; }
-    .field-group { display:flex;flex-direction:column;gap:10px; }
-    .field-title { color:#aab8ca;font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase; }
-    .segmented { display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.13); }
-    .segmented button { min-height:38px;border:0;border-radius:9px;background:transparent;color:#9eacc0;font-size:11px;font-weight:850; }
-    .segmented button.selected { background:var(--panel-2);color:var(--lime);box-shadow:0 2px 8px rgba(0,0,0,.18); }
-    .segmented.three { grid-template-columns:repeat(3,1fr); }
-    .mode-card { border:1px solid var(--line);border-radius:15px;padding:13px;background:rgba(255,255,255,.025);display:flex;gap:12px;align-items:center;text-align:left;color:var(--text);width:100%; }
-    .mode-card.selected { border-color:rgba(215,255,84,.48);background:rgba(215,255,84,.055); }
-    .mode-icon { width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:rgba(69,224,208,.1);color:var(--cyan);font-size:18px;font-weight:950; }
-    .mode-title { font-size:12px;font-weight:900; }
-    .mode-desc { color:var(--muted);font-size:10px;margin-top:4px;line-height:1.4; }
-    .mode-check { margin-left:auto;color:var(--lime);font-size:17px; }
-    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:8px; }
-    .stat { border:1px solid var(--line);border-radius:13px;padding:12px 10px;background:rgba(0,0,0,.12); }
-    .stat strong { display:block;font-size:21px;letter-spacing:-.04em; }
-    .stat span { display:block;color:var(--muted);font-size:9px;margin-top:4px;letter-spacing:.08em;text-transform:uppercase; }
-    .safety { border:1px solid rgba(255,154,84,.2);background:rgba(255,154,84,.055);border-radius:14px;padding:13px;color:#d4bdad;font-size:10px;line-height:1.6; }
-    .safety strong { color:#ffc08f;display:block;margin-bottom:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase; }
-    .footer { margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:18px;color:#718096;font-size:10px;line-height:1.5; }
-    .footer span:last-child { text-align:right; }
-    .toast { position:fixed;left:50%;bottom:22px;z-index:20;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#eef5ff;color:#101827;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:800;box-shadow:0 10px 40px rgba(0,0,0,.3);transition:all .22s;max-width:calc(100% - 28px);text-align:center; }
-    .toast.show { transform:translate(-50%,0);opacity:1; }
-    @media (max-width: 860px) {
-      .main-grid { grid-template-columns:1fr; }
-      .side-panel { display:grid;grid-template-columns:1fr 1fr;gap:19px; }
-      .side-heading,.safety,.stats { grid-column:1/-1; }
-      .hero-copy { max-width:235px; }
-    }
-    @media (max-width: 560px) {
-      .shell { width:calc(100% - 22px);padding-top:12px; }
-      .topbar { margin-bottom:29px; }
-      .status-pill { font-size:9px;padding:8px 10px; }
-      .hero { display:block;margin-bottom:20px; }
-      .hero-copy { margin-top:12px;max-width:360px;font-size:12px; }
-      h1 { font-size:clamp(39px,13vw,58px); }
-      .stage-panel { padding:8px; }
-      .stage { min-height: min(112vw, 475px); }
-      .stage-top { padding:7px 5px 11px; }
-      .stage-label { font-size:9px; }
-      .small-button { font-size:9px;padding:8px 9px; }
-      .stage-info { top:13px;left:13px; }
-      .stage-bottom { left:13px;right:13px;bottom:13px; }
-      .target { width:clamp(112px,34vw,148px); }
-      .side-panel { padding:17px;display:flex;gap:20px; }
-      .footer { display:block; }
-      .footer span { display:block;margin-top:4px; }
-      .footer span:last-child { text-align:left; }
-      .stage-controls { grid-template-columns:1fr 1fr; }
-      .stage-controls .primary { grid-column:1/-1;grid-row:1; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070a11">
+<title>KICK PAD — AR Training</title>
+<style>
+:root{--lime:#d8ff52;--cyan:#47e3d2;--red:#ff354f;--white:#f4f7fb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070a11;color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#app{position:fixed;inset:0;background:#070a11;overflow:hidden}
+#camera{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1);background:radial-gradient(ellipse at center,#1b3141,#070a11 75%)}
+#game{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,12,.72),transparent 25%,transparent 65%,rgba(3,6,12,.68))}
+.hud{position:absolute;z-index:5;top:env(safe-area-inset-top,12px);left:0;right:0;padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.logo{font-size:12px;letter-spacing:.22em;font-weight:1000}.logo b{color:var(--lime)}
+.stats{display:flex;gap:8px}.stat{background:rgba(4,8,15,.55);border:1px solid #ffffff25;border-radius:12px;padding:8px 12px;min-width:65px;text-align:center;backdrop-filter:blur(12px)}.stat small{display:block;color:#aab8c8;font-size:8px;letter-spacing:.15em;font-weight:900}.stat strong{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.lives{color:var(--red);letter-spacing:3px}
+#message{position:absolute;z-index:6;left:50%;top:48%;transform:translate(-50%,-50%);width:min(90%,460px);text-align:center;padding:26px 22px;background:rgba(5,10,18,.78);border:1px solid #ffffff24;border-radius:24px;backdrop-filter:blur(18px);box-shadow:0 25px 90px #0009}
+#message.hidden{display:none}.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--lime);font-weight:900}h1{font-size:clamp(34px,9vw,62px);letter-spacing:-.07em;line-height:.95;margin:12px 0}p{font-size:13px;line-height:1.6;color:#b8c5d5;margin:12px auto 18px;max-width:350px}
+button{border:0;font:inherit;cursor:pointer}.primary{background:var(--lime);color:#101607;border-radius:13px;padding:15px 24px;font-weight:1000;letter-spacing:.08em;width:100%;font-size:13px}.secondary{margin-top:9px;background:#ffffff12;color:#fff;border:1px solid #ffffff25;border-radius:12px;padding:12px 20px;width:100%;font-size:12px;font-weight:800}
+.bottom{position:absolute;z-index:5;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.hint{font-size:10px;color:#d0d9e6;background:#07101bbd;border:1px solid #ffffff20;border-radius:12px;padding:9px 12px;max-width:70%;line-height:1.4}.hint b{color:var(--lime)}#fs{pointer-events:auto;background:#07101bbd;color:#fff;border:1px solid #ffffff30;border-radius:12px;padding:11px 13px;font-size:12px}
+#loading{position:absolute;z-index:7;inset:0;display:none;place-items:center;background:#050912dd;text-align:center;padding:30px}#loading.show{display:grid}.loadbox{max-width:330px}.spinner{width:34px;height:34px;border:3px solid #ffffff30;border-top-color:var(--lime);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}@keyframes spin{to{transform:rotate(360deg)}}
+#flash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:#ff2940;transition:opacity .1s}#flash.on{opacity:.22}
+@media(min-width:800px){.hud{padding:24px 30px}.bottom{left:30px;right:30px;bottom:24px}.stat{min-width:90px;padding:10px 16px}.stat strong{font-size:25px}}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="KICK PAD start">
-        <div class="brand-mark">KP</div>
-        <div><div class="brand-name">KICK PAD</div><span class="brand-sub">SHADOW TRAINER</span></div>
-      </a>
-      <div class="top-actions">
-        <div class="status-pill"><span class="status-dot"></span>NO LOGIN · NO BACKEND</div>
-        <button class="icon-button" id="soundButton" aria-label="Geluid aan of uit" title="Geluid aan/uit">♪</button>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div>
-        <div class="eyebrow">JOUW TRAINING. OVERAL.</div>
-        <h1>FOCUS.<br><span>MOVE.</span> REPEAT.</h1>
-      </div>
-      <p class="hero-copy">Een simpele kickbokscoach op je telefoon of laptop. Volg de pads, blijf in beweging en train op je eigen tempo.</p>
-    </section>
-
-    <section class="main-grid" aria-label="Kickboks trainer">
-      <div class="panel stage-panel">
-        <div class="stage-top">
-          <div class="stage-label">01 / TRAINING VIEW</div>
-          <div class="stage-tools">
-            <button class="small-button" id="cameraButton">◎ Camera aan</button>
-            <button class="small-button" id="fullscreenButton" title="Volledig scherm">⛶</button>
-          </div>
-        </div>
-
-        <div class="stage" id="stage">
-          <video id="cameraFeed" autoplay muted playsinline></video>
-          <div class="stage-info">
-            <span class="live-tag"><span class="live-dot"></span><span id="stageStatus">READY TO TRAIN</span></span>
-            <span class="stage-hint" id="cameraHint">Camera optioneel · pads verschijnen hier</span>
-          </div>
-          <div class="stage-timer" id="stageTimer">0:45</div>
-          <div class="target" id="targetPad" aria-live="polite">
-            <div class="target-symbol" id="targetSymbol">✦</div>
-            <div class="target-name" id="moveName">JAB</div>
-            <div class="target-location" id="moveLocation">PAD LINKS</div>
-          </div>
-          <div class="center-message" id="centerMessage">
-            <div class="count-number" id="centerNumber">READY</div>
-            <div class="center-title" id="centerTitle">MAAK JE KLAAR</div>
-            <div class="center-desc" id="centerDesc">Kies je training en druk op start wanneer je klaar bent.</div>
-          </div>
-          <div class="stage-bottom">
-            <div>
-              <div class="cue-label" id="phaseLabel">JOUW VOLGENDE CUE</div>
-              <div class="cue-big" id="bottomCue">JAB → CROSS</div>
-            </div>
-            <div class="cue-count"><strong id="cueCount">0</strong>CUES GEZIEN</div>
-          </div>
-        </div>
-
-        <div class="stage-controls">
-          <button class="control-button" id="pauseButton" disabled>Ⅱ Pauze</button>
-          <button class="control-button stop" id="stopButton" disabled>■ Stop</button>
-          <button class="control-button primary" id="startButton">START TRAINING ↗</button>
-        </div>
-      </div>
-
-      <aside class="panel side-panel">
-        <div class="side-heading">
-          <div><div class="eyebrow">02 / SETUP</div><h2 style="margin-top:7px">Jouw ronde</h2></div>
-          <span class="tag">QUICK SETUP</span>
-        </div>
-
-        <div class="field-group">
-          <div class="field-title">Trainingstype</div>
-          <button class="mode-card selected" data-mode="boxing" aria-pressed="true">
-            <span class="mode-icon">✊</span>
-            <span><span class="mode-title">Boxing basics</span><span class="mode-desc">Jab, cross, hook en uppercut</span></span>
-            <span class="mode-check">✓</span>
-          </button>
-          <button class="mode-card" data-mode="kickboxing" aria-pressed="false">
-            <span class="mode-icon">⚡</span>
-            <span><span class="mode-title">Kickboxing mix</span><span class="mode-desc">Stoten en eenvoudige kick-cues</span></span>
-            <span class="mode-check"></span>
-          </button>
-        </div>
-
-        <div class="field-group">
-          <div class="field-title">Tijd per ronde</div>
-          <div class="segmented" id="durationOptions">
-            <button data-value="30">30s</button>
-            <button data-value="45" class="selected">45s</button>
-            <button data-value="60">60s</button>
-            <button data-value="90">90s</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <div class="field-title">Aantal rondes</div>
-          <div class="segmented" id="roundOptions">
-            <button data-value="1">1</button>
-            <button data-value="2" class="selected">2</button>
-            <button data-value="3">3</button>
-            <button data-value="4">4</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <div class="field-title">Rust tussen rondes</div>
-          <div class="segmented three" id="restOptions">
-            <button data-value="10">10s</button>
-            <button data-value="20" class="selected">20s</button>
-            <button data-value="30">30s</button>
-          </div>
-        </div>
-
-        <div class="stats">
-          <div class="stat"><strong id="roundStat">2</strong><span>Rondes</span></div>
-          <div class="stat"><strong id="timeStat">1:30</strong><span>Training</span></div>
-          <div class="stat"><strong id="restStat">20s</strong><span>Pauze</span></div>
-        </div>
-
-        <div class="safety">
-          <strong>Train slim</strong>
-          Doe eerst rustig warm. Houd genoeg vrije ruimte, zet je telefoon stevig buiten je bewegingsruimte en raak geen mensen of voorwerpen. Stop bij pijn of duizeligheid.
-        </div>
-      </aside>
-    </section>
-
-    <footer class="footer">
-      <span>KICK PAD · Eenvoudige shadowboxing-coach</span>
-      <span>Geen automatische stootdetectie in deze versie. De camera toont alleen beeld op je eigen apparaat.</span>
-    </footer>
-  </main>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      "use strict";
-      const $ = (selector) => document.querySelector(selector);
-      const stage = $("#stage");
-      const video = $("#cameraFeed");
-      const target = $("#targetPad");
-      const centerMessage = $("#centerMessage");
-      const startButton = $("#startButton");
-      const pauseButton = $("#pauseButton");
-      const stopButton = $("#stopButton");
-      const soundButton = $("#soundButton");
-      const cameraButton = $("#cameraButton");
-
-      const config = { duration: 45, rounds: 2, rest: 20, mode: "boxing" };
-      const positions = [
-        { x: 23, y: 33, label: "PAD LINKS" },
-        { x: 77, y: 33, label: "PAD RECHTS" },
-        { x: 24, y: 67, label: "PAD LINKS" },
-        { x: 76, y: 67, label: "PAD RECHTS" },
-        { x: 50, y: 46, label: "PAD MIDDEN" }
-      ];
-      const boxingMoves = [
-        { name: "JAB", symbol: "1", detail: "ÉÉN SToot" },
-        { name: "CROSS", symbol: "2", detail: "TWEEDE STOOT" },
-        { name: "HOOK", symbol: "3", detail: "HAAK-CUE" },
-        { name: "UPPERCUT", symbol: "4", detail: "OPWAARTSE CUE" },
-        { name: "JAB → CROSS", symbol: "1–2", detail: "COMBINATIE" },
-        { name: "CROSS → HOOK", symbol: "2–3", detail: "COMBINATIE" },
-        { name: "JAB → CROSS → HOOK", symbol: "1–2–3", detail: "COMBINATIE" }
-      ];
-      const kickboxingMoves = boxingMoves.concat([
-        { name: "FRONT KICK", symbol: "K1", detail: "KICK-CUE" },
-        { name: "JAB → FRONT KICK", symbol: "1–K1", detail: "COMBINATIE" },
-        { name: "CROSS → KICK", symbol: "2–K1", detail: "COMBINATIE" }
-      ]);
-
-      let phase = "idle";
-      let roundNumber = 1;
-      let remaining = 0;
-      let timerId = null;
-      let cueTimerId = null;
-      let soundOn = true;
-      let audioContext = null;
-      let cameraStream = null;
-      let cueCount = 0;
-      let previousMove = -1;
-      let toastTimer = null;
-
-      function formatTime(seconds) {
-        const safe = Math.max(0, seconds);
-        return Math.floor(safe / 60) + ":" + String(safe % 60).padStart(2, "0");
-      }
-
-      function showToast(message) {
-        const toast = $("#toast");
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-      }
-
-      function beep(frequency, duration) {
-        if (!soundOn) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!audioContext) audioContext = new AudioCtx();
-          if (audioContext.state === "suspended") audioContext.resume();
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.value = frequency || 620;
-          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.12, audioContext.currentTime + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + (duration || 0.12));
-          oscillator.connect(gain);
-          gain.connect(audioContext.destination);
-          oscillator.start();
-          oscillator.stop(audioContext.currentTime + (duration || 0.12) + 0.02);
-        } catch (error) {
-          // Audio is optional; the visual prompts still work.
-        }
-      }
-
-      function updateStats() {
-        $("#stageTimer").textContent = formatTime(config.duration);
-        $("#roundStat").textContent = config.rounds;
-        $("#timeStat").textContent = formatTime(config.duration * config.rounds);
-        $("#restStat").textContent = config.rest + "s";
-      }
-
-      function selectValue(container, value) {
-        container.querySelectorAll("button").forEach((button) => {
-          const selected = Number(button.dataset.value) === value;
-          button.classList.toggle("selected", selected);
-          button.setAttribute("aria-pressed", String(selected));
-        });
-      }
-
-      $("#durationOptions").addEventListener("click", (event) => {
-        const button = event.target.closest("button[data-value]");
-        if (!button || phase !== "idle") return;
-        config.duration = Number(button.dataset.value);
-        selectValue($("#durationOptions"), config.duration);
-        updateStats();
-      });
-
-      $("#roundOptions").addEventListener("click", (event) => {
-        const button = event.target.closest("button[data-value]");
-        if (!button || phase !== "idle") return;
-        config.rounds = Number(button.dataset.value);
-        selectValue($("#roundOptions"), config.rounds);
-        updateStats();
-      });
-
-      $("#restOptions").addEventListener("click", (event) => {
-        const button = event.target.closest("button[data-value]");
-        if (!button || phase !== "idle") return;
-        config.rest = Number(button.dataset.value);
-        selectValue($("#restOptions"), config.rest);
-        updateStats();
-      });
-
-      document.querySelectorAll(".mode-card").forEach((button) => {
-        button.addEventListener("click", () => {
-          if (phase !== "idle") return;
-          config.mode = button.dataset.mode;
-          document.querySelectorAll(".mode-card").forEach((card) => {
-            const active = card === button;
-            card.classList.toggle("selected", active);
-            card.setAttribute("aria-pressed", String(active));
-            card.querySelector(".mode-check").textContent = active ? "✓" : "";
-          });
-          setCuePreview();
-        });
-      });
-
-      function moves() {
-        return config.mode === "kickboxing" ? kickboxingMoves : boxingMoves;
-      }
-
-      function setCuePreview() {
-        const list = moves();
-        $("#bottomCue").textContent = list[4].name;
-        $("#moveName").textContent = list[0].name;
-      }
-
-      function showCenter(number, title, description) {
-        centerMessage.classList.remove("hidden");
-        $("#centerNumber").textContent = number;
-        $("#centerTitle").textContent = title;
-        $("#centerDesc").textContent = description;
-        target.style.opacity = "0";
-      }
-
-      function hideCenter() {
-        centerMessage.classList.add("hidden");
-        target.style.opacity = "1";
-      }
-
-      function nextCue() {
-        const list = moves();
-        let index = Math.floor(Math.random() * list.length);
-        if (list.length > 1 && index === previousMove) index = (index + 1) % list.length;
-        previousMove = index;
-        const move = list[index];
-        const position = positions[Math.floor(Math.random() * positions.length)];
-        $("#targetSymbol").textContent = move.symbol;
-        $("#moveName").textContent = move.name;
-        $("#moveLocation").textContent = position.label;
-        $("#bottomCue").textContent = move.name;
-        target.style.left = position.x + "%";
-        target.style.top = position.y + "%";
-        target.classList.remove("bump");
-        void target.offsetWidth;
-        target.classList.add("bump");
-        cueCount += 1;
-        $("#cueCount").textContent = cueCount;
-        beep(520 + (index % 4) * 70, 0.09);
-      }
-
-      function startCueTimer() {
-        clearInterval(cueTimerId);
-        nextCue();
-        cueTimerId = setInterval(() => {
-          if (phase === "round" && !paused()) nextCue();
-        }, 2800);
-      }
-
-      let isPaused = false;
-      function paused() { return isPaused; }
-
-      function updateClock() {
-        $("#centerNumber").textContent = formatTime(remaining);
-        $("#stageTimer").textContent = formatTime(remaining);
-        $("#phaseLabel").textContent = phase === "rest" ? "RUSTTIJD" : "RONDE " + roundNumber + " / " + config.rounds;
-      }
-
-      function setRunningControls(running) {
-        startButton.disabled = running;
-        startButton.textContent = running ? "TRAINING BEZIG" : "START TRAINING ↗";
-        pauseButton.disabled = !running;
-        stopButton.disabled = !running;
-        pauseButton.textContent = isPaused ? "▶ Verder" : "Ⅱ Pauze";
-        document.querySelectorAll(".mode-card,#durationOptions button,#roundOptions button,#restOptions button").forEach((element) => {
-          element.disabled = running;
-        });
-      }
-
-      function beginRound() {
-        phase = "round";
-        isPaused = false;
-        remaining = config.duration;
-        $("#stageStatus").textContent = "ROUND " + roundNumber;
-        $("#cameraHint").textContent = "Volg de virtuele pads · rustig tempo";
-        $("#phaseLabel").textContent = "RONDE " + roundNumber + " / " + config.rounds;
-        updateClock();
-        hideCenter();
-        startCueTimer();
-        setRunningControls(true);
-        beep(760, 0.18);
-      }
-
-      function beginRest() {
-        phase = "rest";
-        remaining = config.rest;
-        clearInterval(cueTimerId);
-        $("#stageStatus").textContent = "REST MODE";
-        $("#cameraHint").textContent = "Adem rustig en neem even pauze";
-        $("#phaseLabel").textContent = "RUSTTIJD";
-        showCenter(formatTime(remaining), "EVEN RUST", "Ontspan, adem rustig en maak je klaar voor de volgende ronde.");
-        updateClock();
-        beep(360, 0.2);
-      }
-
-      function finishWorkout() {
-        clearInterval(timerId);
-        clearInterval(cueTimerId);
-        phase = "idle";
-        isPaused = false;
-        setRunningControls(false);
-        $("#stageStatus").textContent = "SESSION COMPLETE";
-        $("#cameraHint").textContent = "Goed gewerkt · neem rustig de tijd om af te koelen";
-        $("#phaseLabel").textContent = "TRAINING AFGEROND";
-        $("#bottomCue").textContent = "MOOI WERK!";
-        showCenter("✓", "TRAINING KLAAR", "Je hebt " + config.rounds + " ronde(s) afgerond. Neem rustig de tijd om af te koelen.");
-        $("#centerNumber").style.fontSize = "clamp(65px,12vw,110px)";
-        startButton.disabled = false;
-        startButton.textContent = "NOG EEN RONDE ↗";
-        pauseButton.disabled = true;
-        stopButton.disabled = true;
-        beep(880, 0.3);
-      }
-
-      function tick() {
-        if (phase === "idle" || isPaused) return;
-        remaining -= 1;
-        updateClock();
-        if (remaining > 0) return;
-        if (phase === "round") {
-          clearInterval(cueTimerId);
-          if (roundNumber < config.rounds) {
-            roundNumber += 1;
-            beginRest();
-          } else {
-            finishWorkout();
-          }
-        } else if (phase === "rest") {
-          beginRound();
-        }
-      }
-
-      function startWorkout() {
-        if (phase !== "idle") return;
-        cueCount = 0;
-        previousMove = -1;
-        roundNumber = 1;
-        isPaused = false;
-        $("#cueCount").textContent = "0";
-        $("#centerNumber").style.fontSize = "";
-        beginRound();
-        clearInterval(timerId);
-        timerId = setInterval(tick, 1000);
-      }
-
-      function stopWorkout() {
-        if (phase === "idle") return;
-        clearInterval(timerId);
-        clearInterval(cueTimerId);
-        phase = "idle";
-        isPaused = false;
-        setRunningControls(false);
-        $("#stageStatus").textContent = "READY TO TRAIN";
-        $("#cameraHint").textContent = "Camera optioneel · pads verschijnen hier";
-        $("#phaseLabel").textContent = "JOUW VOLGENDE CUE";
-        $("#bottomCue").textContent = "JAB → CROSS";
-        $("#centerNumber").style.fontSize = "";
-        showCenter("READY", "MAAK JE KLAAR", "Kies je training en druk op start wanneer je klaar bent.");
-      }
-
-      startButton.addEventListener("click", startWorkout);
-      stopButton.addEventListener("click", stopWorkout);
-      pauseButton.addEventListener("click", () => {
-        if (phase === "idle") return;
-        isPaused = !isPaused;
-        pauseButton.textContent = isPaused ? "▶ Verder" : "Ⅱ Pauze";
-        $("#stageStatus").textContent = isPaused ? "PAUSED" : (phase === "rest" ? "REST MODE" : "ROUND " + roundNumber);
-        if (isPaused) {
-          clearInterval(cueTimerId);
-          showCenter("Ⅱ", "PAUZE", "Druk op verder wanneer je klaar bent.");
-        } else {
-          hideCenter();
-          if (phase === "round") startCueTimer();
-          beep(680, 0.1);
-        }
-      });
-
-      soundButton.addEventListener("click", () => {
-        soundOn = !soundOn;
-        soundButton.classList.toggle("active", soundOn);
-        soundButton.textContent = soundOn ? "♪" : "∅";
-        soundButton.setAttribute("aria-label", soundOn ? "Geluid uitzetten" : "Geluid aanzetten");
-        if (soundOn) beep(650, 0.1);
-        showToast(soundOn ? "Geluid staat aan" : "Geluid staat uit");
-      });
-
-      cameraButton.addEventListener("click", async () => {
-        if (cameraStream) {
-          cameraStream.getTracks().forEach((track) => track.stop());
-          cameraStream = null;
-          video.srcObject = null;
-          stage.classList.remove("camera-on");
-          cameraButton.textContent = "◎ Camera aan";
-          cameraButton.classList.remove("active");
-          $("#cameraHint").textContent = "Camera optioneel · pads verschijnen hier";
-          showToast("Camera uitgezet");
-          return;
-        }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("Camera niet beschikbaar. Open de app via HTTPS of gebruik de trainer zonder camera.");
-          return;
-        }
-        cameraButton.disabled = true;
-        cameraButton.textContent = "Camera openen…";
-        try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
-          });
-          video.srcObject = cameraStream;
-          await video.play();
-          stage.classList.add("camera-on");
-          cameraButton.textContent = "◎ Camera uit";
-          cameraButton.classList.add("active");
-          $("#cameraHint").textContent = "Live camerabeeld · blijft op dit apparaat";
-          showToast("Camera is ingeschakeld");
-        } catch (error) {
-          cameraStream = null;
-          cameraButton.textContent = "◎ Camera aan";
-          const message = error && error.name === "NotAllowedError" ? "Cameratoegang geweigerd. Je kunt ook zonder camera trainen." : "Camera kon niet starten. Controleer je browserinstellingen.";
-          showToast(message);
-        } finally {
-          cameraButton.disabled = false;
-        }
-      });
-
-      $("#fullscreenButton").addEventListener("click", async () => {
-        try {
-          if (!document.fullscreenElement) {
-            await stage.requestFullscreen();
-          } else {
-            await document.exitFullscreen();
-          }
-        } catch (error) {
-          showToast("Volledig scherm wordt niet ondersteund door deze browser.");
-        }
-      });
-
-      window.addEventListener("pagehide", () => {
-        if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
-        clearInterval(timerId);
-        clearInterval(cueTimerId);
-      });
-
-      updateStats();
-      setCuePreview();
-      $("#cueCount").textContent = "0";
-      setRunningControls(false);
-    })();
-  </script>
-</body>
-</html>
+<div id="app">
+<video id="camera" autoplay muted playsinline></video>
+<canvas id="game"></canvas>
+<div class="shade"></div><div id="flash"></div>
+<div class="hud">
+ <div class="logo">KICK <b>PAD</b> / AR MODE</div>
+ <div class="stats">
+  <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>LEVEL</small><strong id="level">1</strong></div>
+  <div class="stat"><small>LEVENS</small><strong class="lives" id="lives">♥♥♥</strong></div>
+ </div>
+</div>
+<div id="message">
+ <div class="eyebrow">CAMERA-BASED KICKBOX TRAINING</div>
+ <h1>KICK.<br><span style="color:var(--lime)">DODGE.</span><br>SURVIVE.</h1>
+ <p>De pads vliegen op je af. Raak ze met een snelle stootbeweging. Buk of beweeg opzij om de rode balken te ontwijken. Je camera wordt gebruikt om je bewegingen te herkennen.</p>
+ <button class="primary" id="start">START GAME</button>
+ <button class="secondary" id="help">HOE SPEEL JE?</button>
+</div>
+<div id="loading"><div class="loadbox"><div class="spinner"></div><b id="loadtext">Camera en bewegingsherkenning starten…</b><p>Geef toestemming voor de camera en zorg dat je bovenlichaam zichtbaar is.</p></div></div>
+<div class="bottom"><div class="hint" id="hint"><b>STOOT</b> · snelle handbeweging &nbsp; <b>BUK</b> · zak door je knieën &nbsp; <b>WIJK UIT</b> · stap opzij</div><button id="fs">⛶ FULLSCREEN</button></div>
+</div>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const $=s=>document.querySelector(s),video=$("#camera"),canvas=$("#game"),ctx=canvas.getContext("2d");
+let landmarker=null,stream=null,pose=null,previousPose=null,lastDetect=0,gameOn=false,gameOver=false,score=0,lives=3,level=1,objects=[],lastSpawn=0,lastFrame=0,baseline=null,playerX=.5,duckUntil=0,hitCooldown=0,anim=0;
+const W={w:0,h:0,dpr:1};
+function resize(){W.w=innerWidth;W.h=innerHeight;W.dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W.w*W.dpr);canvas.height=Math.round(W.h*W.dpr);canvas.style.width=W.w+"px";canvas.style.height=W.h+"px";ctx.setTransform(W.dpr,0,0,W.dpr,0,0)}
+addEventListener("resize",resize);resize();
+function hud(){$("#score").textContent=score;$("#level").textContent=level;$("#lives").textContent="♥".repeat(lives)+"♡".repeat(3-lives)}
+function flash(){const f=$("#flash");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),130)}
+function showMessage(title,desc,button="OPNIEUW SPELEN"){ $("#message").classList.remove("hidden");$("#message .eyebrow").textContent=title;$("#message h1").innerHTML=desc;$("#start").textContent=button; }
+function hideMessage(){$("#message").classList.add("hidden")}
+function norm(l){return l&&l.visibility!==undefined?l.visibility>.45:true}
+function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function detectMotion(landmarks,now){
+ if(!landmarks||landmarks.length<25)return;
+ const ls=landmarks[11],rs=landmarks[12],lh=landmarks[23],rh=landmarks[24],lw=landmarks[15],rw=landmarks[16];
+ if(![ls,rs,lh,rh,lw,rw].every(norm))return;
+ const shoulders=mid(ls,rs),hips=mid(lh,rh),center=mid(shoulders,hips);
+ if(!baseline)baseline={shoulderY:shoulders.y,hipY:hips.y,centerX:center.x};
+ if(now-baseline.time>1800){baseline.shoulderY=baseline.shoulderY*.96+shoulders.y*.04;baseline.hipY=baseline.hipY*.96+hips.y*.04;baseline.centerX=baseline.centerX*.96+center.x*.04}
+ baseline.time=now;
+ playerX=center.x;
+ const isDuck=shoulders.y>baseline.shoulderY+.075||hips.y>baseline.hipY+.055;
+ if(isDuck)duckUntil=now+450;
+ if(previousPose&&now-hitCooldown>0){
+  const oldL=previousPose[15],oldR=previousPose[16];
+  const speedL=Math.hypot(lw.x-oldL.x,lw.y-oldL.y),speedR=Math.hypot(rw.x-oldR.x,rw.y-oldR.y);
+  if(Math.max(speedL,speedR)>.075){hitTarget(lw,speedL>speedR?rw:lw);hitCooldown=now+260}
+ }
+ previousPose=landmarks.map(p=>({x:p.x,y:p.y}));
+}
+function hitTarget(hand){
+ let best=-1,dist=1;
+ for(let i=0;i<objects.length;i++){const o=objects[i];if(o.type!=="pad"||o.hit||o.z<.48)continue;const d=Math.hypot(hand.x-o.x,hand.y-o.y);if(d<dist){dist=d;best=i}}
+ if(best>=0&&dist<.24){objects[best].hit=true;score+=100+level*10;hud();flash();$("#hint").innerHTML="<b>RAAK!</b> +"+(100+level*10);setTimeout(()=>$("#hint").innerHTML="<b>STOOT</b> · snelle handbeweging &nbsp; <b>BUK</b> · zak door je knieën &nbsp; <b>WIJK UIT</b> · stap opzij",500)}
+}
+async function setupCamera(){
+ if(!navigator.mediaDevices?.getUserMedia)throw Error("Deze browser ondersteunt geen camera. Open de website via HTTPS in Safari of Chrome.");
+ stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});video.srcObject=stream;await video.play();
+ $("#loadtext").textContent="Bewegingsherkenning laden…";
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1});
+}
+function spawn(){
+ const pad={type:"pad",x:.18+Math.random()*.64,y:.24+Math.random()*.45,z:0,hit:false,spin:Math.random()*6};
+ objects.push(pad);
+ if(level>=2&&Math.random()<.28)objects.push({type:"pad",x:.2+Math.random()*.6,y:.2+Math.random()*.5,z:0,hit:false,spin:0});
+}
+function spawnBar(){objects.push({type:"bar",x:Math.random()<.5?.5:.5,y:.48,z:0,side:Math.random()<.5?"left":"right",passed:false})}
+function drawPad(o){const scale=.18+o.z*1.6,r=24+o.z*90,x=o.x*W.w,y=o.y*W.h;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowBlur=28;ctx.shadowColor="#d8ff52";ctx.fillStyle="#d8ff52";ctx.beginPath();ctx.roundRect(-42,-32,84,64,22);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#17200b";ctx.font="1000 29px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("✊",0,0);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle="rgba(216,255,82,"+(.2+o.z*.8)+")";ctx.lineWidth=2+o.z*3;ctx.stroke()}
+function drawBar(o){const z=o.z,x=o.side==="left"?W.w*(.08+z*.10):W.w*(.92-z*.10),y=W.h*(.45+z*.23),width=W.w*(.24+z*.25),height=10+z*28;ctx.save();ctx.shadowBlur=28;ctx.shadowColor="#ff354f";ctx.fillStyle="#ff354f";ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,9);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.font="900 "+(10+z*5)+"px system-ui";ctx.textAlign="center";ctx.fillText("DUCK / DODGE",x,y-height-9);ctx.restore()}
+function loseLife(){lives--;hud();flash();if(lives<=0)endGame()}
+function endGame(){gameOn=false;gameOver=true;showMessage("GAME OVER","GAME<br><span style='color:var(--lime)'>OVER</span>","OPNIEUW SPELEN");$("#message p").textContent="Je score: "+score+". Probeer opnieuw en ontwijk de rode balken."; }
+function update(now,dt){
+ if(!gameOn)return;
+ const speed=.00015+level*.000025;
+ if(now-lastSpawn>Math.max(650,1500-level*75)){spawn();lastSpawn=now}
+ if(level>=2&&Math.random()<.0015*level)spawnBar();
+ for(let i=objects.length-1;i>=0;i--){
+  const o=objects[i];o.z+=dt*speed*(o.type==="bar"?1.05:1);
+  if(o.type==="pad"&&o.z>=1&&!o.hit){objects.splice(i,1);loseLife();continue}
+  if(o.type==="bar"&&o.z>=.91&&!o.passed){
+   o.passed=true;
+   const dodged=Math.abs(playerX-.5)>.18||now<duckUntil;
+   if(!dodged)loseLife();else{score+=50;hud()}
+  }
+  if(o.z>1.16||o.hit&&o.z>.7)objects.splice(i,1);
+ }
+ level=1+Math.floor(score/500);hud();
+}
+function render(now){
+ const dt=Math.min(40,now-(lastFrame||now));lastFrame=now;ctx.clearRect(0,0,W.w,W.h);
+ // Perspective floor grid.
+ const horizon=H()*0.22;ctx.strokeStyle="rgba(69,227,210,.13)";ctx.lineWidth=1;
+ for(let i=0;i<9;i++){let x=W.w*i/8;ctx.beginPath();ctx.moveTo(W.w/2,horizon);ctx.lineTo(x,W.h);ctx.stroke()}
+ for(let i=0;i<8;i++){let t=i/8,y=horizon+(W.h-horizon)*t*t;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W.w,y);ctx.stroke()}
+ for(const o of objects){if(o.type==="pad")drawPad(o);else drawBar(o)}
+ if(pose&&gameOn){const p=pose[0];if(p){const center=mid(p[11],p[12]);ctx.strokeStyle="#47e3d2";ctx.lineWidth=3;ctx.beginPath();ctx.arc((1-center.x)*W.w,center.y*W.h,15,0,Math.PI*2);ctx.stroke()}}
+}
+function H(){return W.h}
+function loop(now){if(gameOn){if(video.readyState>=2&&landmarker&&now-lastDetect>90){try{const result=landmarker.detectForVideo(video,now);pose=result.landmarks?.[0]||null;if(pose)detectMotion(pose,now)}catch(e){}lastDetect=now}update(now,Math.min(50,now-(lastFrame||now)))}render(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+async function start(){
+ $("#loading").classList.add("show");$("#start").disabled=true;
+ try{await setupCamera();$("#loading").classList.remove("show");hideMessage();score=0;lives=3;level=1;objects=[];baseline=null;previousPose=null;gameOver=false;gameOn=true;lastSpawn=performance.now();lastFrame=0;hud();$("#hint").innerHTML="<b>LET OP:</b> stoot naar de pads · buk of stap opzij voor rood";}
+ catch(e){$("#loading").classList.remove("show");showMessage("CAMERA NIET BESCHIKBAAR","CAMERA<br><span style='color:var(--red)'>NODIG</span>","OPNIEUW PROBEREN");$("#message p").textContent=e.message; }
+ finally{$("#start").disabled=false}
+}
+$("#start").addEventListener("click",start);
+$("#help").addEventListener("click",()=>{$("#message p").textContent="Zorg dat je hele bovenlichaam zichtbaar is. Maak een snelle stootbeweging wanneer een pad dichtbij komt. Voor de rode balk: zak door je knieën of stap duidelijk naar links/rechts. Elke gemiste pad of geraakte balk kost een leven.";});
+$("#fs").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){$("#fs").textContent="Gebruik 'Voeg toe aan beginscherm' op iPhone voor schermvullend spelen."}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&gameOn){gameOn=false;showMessage("PAUZE","TRAINING<br><span style='color:var(--lime)'>GEPAUZEERD</span>","VERDER SPELEN")}});
+$("#message").addEventListener("dblclick",()=>{if(gameOver)start()});
+addEventListener("pagehide",()=>{gameOn=false;stream?.getTracks().forEach(t=>t.stop())});
+</script>
+</body></html>
